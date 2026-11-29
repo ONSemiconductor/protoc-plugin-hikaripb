@@ -52,7 +52,7 @@ class ParameterTest(unittest.TestCase):
         self.assertEqual((c.type, c.prefix, c.single_file, c.include_path, c.config_path, c.config_file),
                          ("c", "hikaripb", "", "", "", ""))
         self.assertEqual((c.ignore, c.pages), ((), ()))
-        self.assertEqual((c.omit_conf, c.inline_protocol), (False, False))
+        self.assertEqual((c.omit_conf, c.inline_protocol, c.qualified_names), (False, False, True))
         self.assertEqual((c.namespace_override, c.doc_parent_group, c.doc_protocol_parent_group), ("", "", ""))
         self.assertEqual((c.doc_group_id, c.doc_group_title), ("hikaripb", "hikaripb"))
         self.assertEqual((c.doc_protocol_group_id, c.doc_protocol_group_title, c.doc_protocol_root_header),
@@ -274,6 +274,7 @@ class DeclarationTest(unittest.TestCase):
         self.assertIn("  prefix=<name>\n      Prefix of the generated runtime", text)
         self.assertIn("Default: hikaripb.", text)
         self.assertIn("  omit_conf[=true|false]\n", text)
+        self.assertIn("(py). Default: true.", text)
         self.assertIn("Default: the value of include_path.", text)
 
 

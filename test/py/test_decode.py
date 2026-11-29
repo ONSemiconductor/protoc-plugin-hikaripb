@@ -161,7 +161,7 @@ class DecodeTest(unittest.TestCase):
     def test_message_from_another_module(self):
         msg = scalars.Choice().deserialize(field(3, 2, field(1, 0, b"\x05") + field(3, 0, b"\x01")))
         self.assertIsInstance(msg.stamp, shared.Stamp)
-        self.assertEqual((msg.stamp.seconds, msg.stamp.unit), (5, shared.Unit.UNIT_MS))
+        self.assertEqual((msg.stamp.seconds, msg.stamp.unit), (5, shared.Stamp_Unit.UNIT_MS))
         self.assertTrue(msg.has_stamp())
         self.assertFalse(msg.has_when())
 

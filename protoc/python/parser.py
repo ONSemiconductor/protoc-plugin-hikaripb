@@ -30,6 +30,8 @@ naming = common.Environment(
 
 # Prefix of the generated runtime module ({prefix}_codec) - overwritten by generate_py()
 _p = "hikaripb"
+# The option qualified_names - overwritten by generate_py()
+_qualified = True
 
 # proto scalar type -> (codec kind, python annotation, default of a field without presence)
 SCALAR_TYPE_MAP = {
@@ -63,10 +65,26 @@ def module_name(proto_name: str) -> str:
     return ".".join(parts)
 
 
+def _class_name(item: "ProtoEnum | ProtoMessage", name: str) -> str:
+    """ Class name of a message or enum: its package below the one that the files of its module share and its
+    enclosing messages lead the name, e.g. Outer_Inner, or gpio_fldCmd for esb.gpio.fldCmd merged with esb.i2c """
+    if not _qualified:
+        return item.file.env.format_name(name)
+    parent = item.parent
+    while parent is not None:
+        name = f"{parent.msg.name}_{name}"
+        parent = parent.parent
+    return item.file.env.format_name("_".join([*item.file.scope, name]))
+
+
 class ProtoEnum(common.ProtoEnum):
     """ Represents a protobuf enum definition """
 
     file: "ProtoFile" = None
+
+    def get_name(self) -> str:
+        """ Name of the class of the enum """
+        return _class_name(self, self.enum.name)
 
     def get_zero_name(self) -> str:
         """ Name of the member with value 0 (proto3 enums always have one) """
@@ -90,6 +108,10 @@ class ProtoMessage(common.ProtoMessage):
     parent: "ProtoMessage" = None
     file: "ProtoFile" = None
     _view: "ProtoFile" = None  # file whose module names the types, see get_params()
+
+    def get_name(self) -> str:
+        """ Name of the class of the message """
+        return _class_name(self, self.msg.name)
 
     def _process_field(self, idx: int, f: FieldDescriptorProto) -> dict:
         """ Parse the field into the information the class template needs """
@@ -200,6 +222,8 @@ class ProtoFile(common.ProtoFile):
     def __init__(self, proto: FileDescriptorProto, namespaces: Namespaces):
         super().__init__(proto, naming, namespaces)
         self.imports: dict[str, str] = {}
+        # the package below the one that the files of the module share, see _class_name()
+        self.scope: list[str] = []
 
     def _create_enum(self, *args, **kwargs) -> ProtoEnum:
         return ProtoEnum(self, *args, **kwargs)
@@ -226,8 +250,9 @@ def generate_py(request: CodeGeneratorRequest,
                 response: CodeGeneratorResponse,
                 config: ConfigManager) -> None:
     """ Generate py code from protobuf definitions: one {name}_pb module per .proto file, or a single one """
-    global _p
+    global _p, _qualified
     _p = config.prefix.lower()
+    _qualified = config.qualified_names
     single_file = config.single_file
     ENUMS.clear()
     MESSAGES.clear()
@@ -249,6 +274,14 @@ def generate_py(request: CodeGeneratorRequest,
         f.module = ".".join([*(_identifier(part) for part in packages.parts(package)), name])
     FILES[:] = common.order_files_by_dependency(FILES)
 
+    modules: dict[str, list[ProtoFile]] = {}
+    for f in FILES:
+        modules.setdefault(f.module, []).append(f)
+    for files in modules.values():
+        shared = Namespaces(f.proto.package for f in files).shared
+        for f in files:
+            f.scope = [part for part in f.proto.package.split(".") if part][len(shared):]
+
     for f in FILES:
         ENUMS.extend(f.enums)
         MESSAGES.extend(f.messages)
@@ -260,14 +293,12 @@ def generate_py(request: CodeGeneratorRequest,
     for t in ENUMS + MESSAGES:
         key = (t.file.module, t.get_name())
         if key in seen:
-            raise Exception(f"{t.get_fq_name()} and {seen[key]} would both generate class {t.get_name()} in module {key[0]}")
+            hint = "" if _qualified else "; qualified_names=true names the classes after their packages and parents"
+            raise Exception(f"{t.get_fq_name()} and {seen[key]} would both generate class {t.get_name()} in module "
+                            f"{key[0]}{hint}")
         seen[key] = t.get_fq_name()
 
     # Generate one module per proto file (or the one merged module)
-    modules: dict[str, list[ProtoFile]] = {}
-    for f in FILES:
-        modules.setdefault(f.module, []).append(f)
-
     for module, files in modules.items():
         enums = [e.get_content() for f in files for e in f.enums]
         messages = [m.get_content() for f in files for m in f.messages]

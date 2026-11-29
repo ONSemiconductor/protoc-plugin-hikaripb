@@ -76,8 +76,7 @@ output; the configuration page of each generator lists the resulting file names.
 `cpp` and `py`; `sphinxdocs` rejects it.
 
 The name is mandatory (a bare `single_file` is rejected) and must be an identifier. The files are merged in dependency
-order, and the shared runtime files are generated in the same way as without the option. Every type must have a unique
-name in the merged output.
+order, and the shared runtime files are generated in the same way as without the option.
 
 ## ignore
 

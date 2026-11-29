@@ -15,6 +15,7 @@ generator also reads the following options:
 |--------|---------|-------------|
 | `prefix` | `hikaripb` | Names the runtime files: `<prefix>_codec.py`, `<prefix>_codec.pxd` and `<prefix>_build_ext.py`. The modules of the `.proto` files are not prefixed. |
 | `single_file` | *(off)* | Generates `<name>_pb.py` for all `.proto` files instead of one `<path/basename>_pb.py` per file. See [single_file](../options.md#single_file). |
+| `qualified_names` | `true` | Names every class after its package below the package that the files of its module share and after its enclosing messages: `Outer_Inner` for the message `Inner` declared in `Outer`, `gpio_fldCmd` for `esb.gpio.fldCmd` with `single_file`. Types with the same name thus never collide. With `false`, a class has the name of its message or enum alone, which must be unique within the module. |
 | `ignore` | *(none)* | Messages and enums to exclude: the class of the message or enum is omitted. See [ignore](../options.md#ignore). |
 | `namespace_override` | *(none)* | Replaces the leading part that the packages of all modules have in common; the packages follow the directories of the `.proto` files. For example, with `acme` and the files `weather.proto` and `server/net_core.proto`, which have no directory in common, the modules become `acme/weather_pb.py` and `acme/server/net_core_pb.py`, imported as `acme.weather_pb` and `acme.server.net_core_pb`. The runtime files remain in the output directory. See [namespace_override](../options.md#namespace_override). |
 

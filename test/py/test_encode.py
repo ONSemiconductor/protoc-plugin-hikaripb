@@ -56,7 +56,7 @@ class PresenceTest(unittest.TestCase):
     def test_default_values_of_plain_scalars_are_omitted(self):
         msg = message.SampleMessage(flag=False, color=message.Color.COLOR_UNSPECIFIED, tags=[], numbers=[])
         self.assertEqual(msg.serialize(), b"")
-        self.assertEqual(message.Item(checksum=0, kind=message.ItemKind.ITEM_KIND_UNSPECIFIED).serialize(), b"")
+        self.assertEqual(message.Item(checksum=0, kind=message.Item_ItemKind.ITEM_KIND_UNSPECIFIED).serialize(), b"")
 
     def test_optional_scalar_is_written_even_when_zero(self):
         self.assertEqual(message.Point(x=0).serialize(), b"\x08\x00")
@@ -74,7 +74,7 @@ class PresenceTest(unittest.TestCase):
     def test_submessage_that_was_only_read_is_not_written(self):
         msg = message.SampleMessage()
         self.assertEqual(msg.location.x, None)
-        self.assertEqual(msg.metadata.kind, message.MetadataKind.METADATA_KIND_UNSPECIFIED)
+        self.assertEqual(msg.metadata.kind, message.SampleMessage_Metadata_MetadataKind.METADATA_KIND_UNSPECIFIED)
         self.assertEqual(msg.serialize(), b"")
 
     def test_filled_autocreated_submessage_is_written(self):
@@ -189,7 +189,7 @@ class ScalarWireTest(unittest.TestCase):
         self.assertEqual(msg.serialize(), field(1, 2, b"a") + field(1, 2, b"") + field(2, 2, b"\x01"))
 
     def test_repeated_messages_are_not_packed(self):
-        msg = scalars.Repeats(stamps=[shared.Stamp(seconds=1), shared.Stamp(unit=shared.Unit.UNIT_US)])
+        msg = scalars.Repeats(stamps=[shared.Stamp(seconds=1), shared.Stamp(unit=shared.Stamp_Unit.UNIT_US)])
         self.assertEqual(msg.serialize(), field(8, 2, field(1, 0, b"\x01")) + field(8, 2, field(3, 0, b"\x02")))
 
     def test_message_from_another_module(self):

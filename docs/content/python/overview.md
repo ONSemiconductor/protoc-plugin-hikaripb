@@ -100,7 +100,5 @@ be deployed to systems with the same Python version and platform.
   causes the generator to stop with an error, and `deserialize` rejects values wider than 32 bits.
 - A `map<K, V>` field is represented as a repeated message of key/value entries, as on the wire, without lookup by key.
   `google.protobuf.Any` is an ordinary message with a `type_url` string field and a `value` bytes field.
-- Every message and enum is a module-level class, so their names must be unique within a module. The generator
-  verifies this, which is relevant when `single_file` is used.
 - If several members of a `oneof` are present on the wire, the last one takes effect, unless `strict=True` is passed
   to `deserialize`.

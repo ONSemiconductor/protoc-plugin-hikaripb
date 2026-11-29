@@ -9,20 +9,22 @@ from support import codec, field, nested, varint
 
 def build():
     return nested.Outer(
-        kind=nested.OuterKind.OUTER_KIND_SECOND,
-        middle=nested.Middle(
-            kind=nested.MiddleKind.MIDDLE_KIND_FIRST,
-            inner=nested.Inner(
-                kind=nested.InnerKind.INNER_KIND_SECOND,
-                leaf=nested.Leaf(kind=nested.LeafKind.LEAF_KIND_FIRST, value=1234))),
-        shortcut=nested.Leaf(kind=nested.LeafKind.LEAF_KIND_SECOND, value=77))
+        kind=nested.Outer_OuterKind.OUTER_KIND_SECOND,
+        middle=nested.Outer_Middle(
+            kind=nested.Outer_Middle_MiddleKind.MIDDLE_KIND_FIRST,
+            inner=nested.Outer_Middle_Inner(
+                kind=nested.Outer_Middle_Inner_InnerKind.INNER_KIND_SECOND,
+                leaf=nested.Outer_Middle_Inner_Leaf(kind=nested.Outer_Middle_Inner_Leaf_LeafKind.LEAF_KIND_FIRST,
+                                                    value=1234))),
+        shortcut=nested.Outer_Middle_Inner_Leaf(kind=nested.Outer_Middle_Inner_Leaf_LeafKind.LEAF_KIND_SECOND, value=77))
 
 
 class NestedTypesTest(unittest.TestCase):
-    def test_every_level_is_a_module_level_class(self):
-        for name in ("Outer", "Middle", "Inner", "Leaf"):
+    def test_every_level_is_a_module_level_class_named_after_its_parents(self):
+        for name in ("Outer", "Outer_Middle", "Outer_Middle_Inner", "Outer_Middle_Inner_Leaf"):
             self.assertTrue(issubclass(getattr(nested, name), codec.Message), name)
-        for name in ("OuterKind", "MiddleKind", "InnerKind", "LeafKind"):
+        for name in ("Outer_OuterKind", "Outer_Middle_MiddleKind", "Outer_Middle_Inner_InnerKind",
+                     "Outer_Middle_Inner_Leaf_LeafKind"):
             self.assertTrue(issubclass(getattr(nested, name), enum.IntEnum), name)
 
     def test_wire_format(self):
@@ -35,10 +37,10 @@ class NestedTypesTest(unittest.TestCase):
     def test_round_trip(self):
         decoded = nested.Outer().deserialize(build().serialize())
         self.assertEqual(decoded, build())
-        self.assertEqual(decoded.kind, nested.OuterKind.OUTER_KIND_SECOND)
-        self.assertEqual(decoded.middle.kind, nested.MiddleKind.MIDDLE_KIND_FIRST)
-        self.assertEqual(decoded.middle.inner.kind, nested.InnerKind.INNER_KIND_SECOND)
-        self.assertEqual(decoded.middle.inner.leaf.kind, nested.LeafKind.LEAF_KIND_FIRST)
+        self.assertEqual(decoded.kind, nested.Outer_OuterKind.OUTER_KIND_SECOND)
+        self.assertEqual(decoded.middle.kind, nested.Outer_Middle_MiddleKind.MIDDLE_KIND_FIRST)
+        self.assertEqual(decoded.middle.inner.kind, nested.Outer_Middle_Inner_InnerKind.INNER_KIND_SECOND)
+        self.assertEqual(decoded.middle.inner.leaf.kind, nested.Outer_Middle_Inner_Leaf_LeafKind.LEAF_KIND_FIRST)
         self.assertEqual(decoded.middle.inner.leaf.value, 1234)
         self.assertEqual(decoded.shortcut.value, 77)
 

@@ -35,8 +35,8 @@ class ConstructionTest(unittest.TestCase):
     def test_positional_arguments_follow_the_field_declaration(self):
         point = message.Point(3, 4)
         self.assertEqual((point.x, point.y), (3, 4))
-        item = message.Item(1, 2, message.ItemKind.ITEM_KIND_SPECIAL)
-        self.assertEqual((item.item_id, item.checksum, item.kind), (1, 2, message.ItemKind.ITEM_KIND_SPECIAL))
+        item = message.Item(1, 2, message.Item_ItemKind.ITEM_KIND_SPECIAL)
+        self.assertEqual((item.item_id, item.checksum, item.kind), (1, 2, message.Item_ItemKind.ITEM_KIND_SPECIAL))
 
     def test_unknown_constructor_argument(self):
         with self.assertRaises(TypeError):
@@ -52,11 +52,11 @@ class ConstructionTest(unittest.TestCase):
         self.assertEqual(msg.has_serialize_(), True)
         self.assertEqual(msg.serialize(), field(20, 0, b"\x07") + field(21, 2, b"s") + field(22, 2, b"c"))
 
-    def test_nested_types_are_module_level_classes(self):
-        self.assertTrue(issubclass(message.ItemKind, enum.IntEnum))
-        self.assertTrue(issubclass(message.MetadataKind, enum.IntEnum))
-        self.assertTrue(issubclass(message.Metadata, codec.Message))
-        self.assertEqual(shared.Unit.UNIT_US, 2)
+    def test_nested_types_are_module_level_classes_named_after_their_parents(self):
+        self.assertTrue(issubclass(message.Item_ItemKind, enum.IntEnum))
+        self.assertTrue(issubclass(message.SampleMessage_Metadata_MetadataKind, enum.IntEnum))
+        self.assertTrue(issubclass(message.SampleMessage_Metadata, codec.Message))
+        self.assertEqual(shared.Stamp_Unit.UNIT_US, 2)
 
     def test_enums_are_int_enums(self):
         self.assertEqual(message.Color.COLOR_BLUE, 3)
@@ -89,10 +89,10 @@ class DocstringTest(unittest.TestCase):
 
     def test_enums_and_their_values(self):
         self.assertEqual(scalars.Level.__doc__.strip(), "Verbosity of a scalar.")
-        self.assertEqual(shared.Unit.__doc__.strip(), "Unit of the nanos field.")
+        self.assertEqual(shared.Stamp_Unit.__doc__.strip(), "Unit of the nanos field.")
         self.assertEqual(self.attribute_docs(scalars, "Level"),
                          {"LEVEL_ZERO": "The lowest level.", "LEVEL_ONE": "The middle level."})
-        self.assertEqual(self.attribute_docs(shared, "Unit"), {"UNIT_MS": "Milliseconds."})
+        self.assertEqual(self.attribute_docs(shared, "Stamp_Unit"), {"UNIT_MS": "Milliseconds."})
 
     def test_plain_scalars_have_an_attribute_docstring(self):
         self.assertEqual(self.attribute_docs(scalars, "Scalars")["u32"], "Plain counter without presence.")
@@ -277,7 +277,7 @@ class MessageListTest(unittest.TestCase):
         add = message.SampleMessage._list_items.add
         signature = inspect.signature(add)
         self.assertEqual(list(signature.parameters), ["self", "item_id", "checksum", "kind"])
-        self.assertEqual([p.annotation for p in signature.parameters.values()][1:], ["int", "int", "ItemKind"])
+        self.assertEqual([p.annotation for p in signature.parameters.values()][1:], ["int", "int", "Item_ItemKind"])
         self.assertTrue(all(p.default is None for p in list(signature.parameters.values())[1:]))
         self.assertEqual(signature.return_annotation, "Item")
         self.assertEqual(message.SampleMessage(items=[message.Item(item_id=3)]).items.add(4, kind=1).kind, 1)
@@ -290,9 +290,9 @@ class MessageListTest(unittest.TestCase):
 
     def test_add_names_the_types_of_other_modules_as_the_module_imports_them(self):
         signature = inspect.signature(scalars.Repeats._list_stamps.add)
-        self.assertEqual(signature.parameters["unit"].annotation, "_shared_common_pb.Unit")
+        self.assertEqual(signature.parameters["unit"].annotation, "_shared_common_pb.Stamp_Unit")
         self.assertEqual(signature.return_annotation, "_shared_common_pb.Stamp")
-        stamp = scalars.Repeats().stamps.add(seconds=5, unit=shared.Unit.UNIT_MS)
+        stamp = scalars.Repeats().stamps.add(seconds=5, unit=shared.Stamp_Unit.UNIT_MS)
         self.assertIsInstance(stamp, shared.Stamp)
 
     def test_assigned_list_is_copied(self):
@@ -334,8 +334,8 @@ class ObjectProtocolTest(unittest.TestCase):
     def test_repr_lists_the_set_fields(self):
         self.assertEqual(repr(message.Point()), "Point()")
         self.assertEqual(repr(message.Point(x=1, y=0)), "Point(x=1, y=0)")
-        self.assertEqual(repr(message.Item(item_id=2, kind=message.ItemKind.ITEM_KIND_NORMAL)),
-                         "Item(item_id=2, kind=%r)" % message.ItemKind.ITEM_KIND_NORMAL)
+        self.assertEqual(repr(message.Item(item_id=2, kind=message.Item_ItemKind.ITEM_KIND_NORMAL)),
+                         "Item(item_id=2, kind=%r)" % message.Item_ItemKind.ITEM_KIND_NORMAL)
         self.assertEqual(repr(message.SampleMessage(location=message.Point(x=1), numbers=[1])),
                          "SampleMessage(location=Point(x=1), numbers=[1])")
 

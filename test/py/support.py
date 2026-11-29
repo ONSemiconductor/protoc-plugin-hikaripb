@@ -77,11 +77,12 @@ def full_sample_message():
         payload=ev.PAYLOAD,
         choice_u32=ev.CHOICE_U32,
         tags=[message.Color(t) for t in ev.TAGS],
-        items=[message.Item(item_id=i["item_id"], checksum=i["checksum"], kind=message.ItemKind(i["kind"]))
+        items=[message.Item(item_id=i["item_id"], checksum=i["checksum"], kind=message.Item_ItemKind(i["kind"]))
                for i in ev.ITEMS],
         numbers=ev.NUMBERS,
         label=ev.LABEL,
-        metadata=message.Metadata(kind=message.MetadataKind(ev.METADATA_KIND), revision=ev.METADATA_REVISION),
+        metadata=message.SampleMessage_Metadata(kind=message.SampleMessage_Metadata_MetadataKind(ev.METADATA_KIND),
+                                                revision=ev.METADATA_REVISION),
         sparse_tags=message.SparseTags(
             tag_1=ev.SPARSE_TAG_1,
             tag_25=ev.SPARSE_TAG_25,

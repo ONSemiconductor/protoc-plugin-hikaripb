@@ -29,7 +29,8 @@ def main() -> int:
     sys.path.insert(0, generated_py_dir)
 
     import sample_codec  # noqa: E402  (path set above)
-    from message_pb import SampleMessage, Point, Item, Color, Metadata, ItemKind, MetadataKind, SparseTags  # noqa: E402
+    from message_pb import (SampleMessage, Point, Item, Color, SampleMessage_Metadata, Item_ItemKind,  # noqa: E402
+                            SampleMessage_Metadata_MetadataKind, SparseTags)
     from scalars_pb import Scalars, Choice, Repeats, TextLists  # noqa: E402
     from shared.common_pb import Stamp  # noqa: E402
 
@@ -80,10 +81,11 @@ def main() -> int:
         payload=ev.PAYLOAD,
         choice_u32=ev.CHOICE_U32,
         tags=[Color(t) for t in ev.TAGS],
-        items=[Item(item_id=i["item_id"], checksum=i["checksum"], kind=ItemKind(i["kind"])) for i in ev.ITEMS],
+        items=[Item(item_id=i["item_id"], checksum=i["checksum"], kind=Item_ItemKind(i["kind"])) for i in ev.ITEMS],
         numbers=ev.NUMBERS,
         label=ev.LABEL,
-        metadata=Metadata(kind=MetadataKind(ev.METADATA_KIND), revision=ev.METADATA_REVISION),
+        metadata=SampleMessage_Metadata(kind=SampleMessage_Metadata_MetadataKind(ev.METADATA_KIND),
+                                        revision=ev.METADATA_REVISION),
         sparse_tags=SparseTags(
             tag_1=ev.SPARSE_TAG_1,
             tag_25=ev.SPARSE_TAG_25,

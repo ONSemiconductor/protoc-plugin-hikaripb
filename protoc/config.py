@@ -101,6 +101,11 @@ OPTIONS = (
     Option("doc_protocol_root_header", placeholder="<header>",
            description="Generated header that opens the top-level Doxygen group of the protocol, by default the one "
                        "of the first .proto file in name order (c, cpp)."),
+    # py
+    Option("qualified_names", "bool", True,
+           description="Name every class after its package below the one that the files of its module share and its "
+                       "enclosing messages (Outer_Inner); false keeps only the name of the message or enum "
+                       "(py)."),
     # sphinxdocs
     Option("title", text=True, default="Protocol", placeholder="<title>",
            description="Title of the index page and name of the Sphinx project (sphinxdocs)."),
@@ -134,7 +139,7 @@ def options_help(width: int = 100) -> str:
         if option.default_from:
             text += f" Default: the value of {option.default_from}."
         elif option.default not in ("", (), False):
-            text += f" Default: {option.default}."
+            text += f" Default: {str(option.default).lower() if option.kind == 'bool' else option.default}."
         lines += textwrap.wrap(text, width, initial_indent=" " * 6, subsequent_indent=" " * 6)
     return "\n".join(lines)
 
